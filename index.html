@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home Media Setup Wizard — HTML (No React)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      :root {
+        --card: rgba(18, 26, 53, 0.06);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      }
+      .btn-primary {
+        background-color: #000;
+        color: #fff;
+        border-color: #000;
+      }
+      .btn-outline {
+        background-color: #fff;
+        color: #000;
+        border-color: #d1d5db;
+      }
+      .btn-ghost {
+        border-color: transparent;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid #e5e7eb;
+        border-radius: 9999px;
+        padding: 0.125rem 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+      }
+      .switch {
+        width: 44px;
+        height: 24px;
+        border-radius: 9999px;
+        background: #e5e7eb;
+        position: relative;
+        transition: 0.2s;
+      }
+      .switch.on {
+        background: #111827;
+      }
+      .switch > span {
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background: white;
+        position: absolute;
+        top: 3px;
+        left: 4px;
+        transition: 0.2s;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+      .switch.on > span {
+        left: 22px;
+      }
+      .card {
+        border-radius: 1rem;
+        border: 1px solid #e5e7eb;
+        background: white;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      }
+      .card-muted {
+        background: var(--card);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+      }
+      .tooltip {
+        text-decoration: underline dotted;
+        cursor: help;
+      }
+      .progress {
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 9999px;
+        overflow: hidden;
+      }
+      .progress > div {
+        height: 8px;
+        background: #111827;
+        transition: width 0.2s;
+      }
+      textarea {
+        white-space: pre;
+      }
+      .kbd {
+        border-radius: 0.25rem;
+        border: 1px solid #e5e7eb;
+        background: #f9fafb;
+        padding: 0.125rem 0.375rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 text-gray-900">
+    <div class="mx-auto max-w-6xl p-6">
+      <h1 class="text-3xl font-semibold tracking-tight">
+        Home Media Setup Wizard
+      </h1>
+      <p class="text-gray-500 mt-1">
+        Stand-alone HTML (no React). Configure a host, generate scripts, and
+        connect a client. Supports Windows↔Windows, Mac↔Mac, and cross‑platform.
+      </p>
+
+      <!-- Progress -->
+      <div class="mt-6">
+        <div class="progress">
+          <div id="progressBar" style="width: 0%"></div>
+        </div>
+        <div id="stepBadges" class="mt-2 flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="mt-6 space-y-6">
+        <!-- Step 1: Pairing & Services -->
+        <section id="step1" class="card border-dashed p-5">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="server" class="w-4 h-4"></i> Role and services
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="font-medium">Pairing</label>
+                <div class="grid sm:grid-cols-2 gap-3 mt-2">
+                  <div>
+                    <div class="text-xs text-gray-500 mb-1">Host OS</div>
+                    <select id="hostOS" class="w-full rounded-xl border p-2">
+                      <option value="windows">Windows</option>
+                      <option value="mac">macOS</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div class="text-xs text-gray-500 mb-1">Client OS</div>
+                    <select id="clientOS" class="w-full rounded-xl border p-2">
+                      <option value="mac">macOS</option>
+                      <option value="windows">Windows</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                  Choose the computer that will host the files and (optionally)
+                  Jellyfin, then the one that will connect.
+                </p>
+              </div>
+
+              <div class="text-sm card-muted rounded-xl border p-4 space-y-2">
+                <div class="font-medium">What this wizard can do</div>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    Create a shared folder and a read‑only account on the host.
+                  </li>
+                  <li>Set firewall rules and SMB (file sharing) settings.</li>
+                  <li>Generate one‑click-ish scripts & helpers for each OS.</li>
+                  <li>Optional: install Jellyfin media server.</li>
+                  <li>Optional: remote access using Tailscale.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="grid gap-4">
+              <div
+                class="flex items-center justify-between border rounded-xl p-4 bg-white"
+              >
+                <div class="flex items-center gap-3">
+                  <i data-lucide="film" class="w-4 h-4"></i>
+                  <div>
+                    <div class="font-medium">SMB file share</div>
+                    <div class="text-xs text-gray-500">
+                      Fast local access. Read‑only account for safety.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  id="svcSMB"
+                  class="switch on"
+                  role="switch"
+                  aria-checked="true"
+                  title="Toggle SMB"
+                >
+                  <span></span>
+                </button>
+              </div>
+              <div
+                class="flex items-center justify-between border rounded-xl p-4 bg-white"
+              >
+                <div class="flex items-center gap-3">
+                  <i data-lucide="server" class="w-4 h-4"></i>
+                  <div>
+                    <div class="font-medium">Jellyfin media server</div>
+                    <div class="text-xs text-gray-500">
+                      Library view and streaming on port 8096.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  id="svcJelly"
+                  class="switch on"
+                  role="switch"
+                  aria-checked="true"
+                  title="Toggle Jellyfin"
+                >
+                  <span></span>
+                </button>
+              </div>
+              <div
+                class="flex items-center justify-between border rounded-xl p-4 bg-white"
+              >
+                <div class="flex items-center gap-3">
+                  <i data-lucide="network" class="w-4 h-4"></i>
+                  <div>
+                    <div class="font-medium">Remote access with Tailscale</div>
+                    <div class="text-xs text-gray-500">
+                      Secure private mesh VPN. Great for travel.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  id="svcTS"
+                  class="switch"
+                  role="switch"
+                  aria-checked="false"
+                  title="Toggle Tailscale"
+                >
+                  <span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-4">
+            <button class="btn btn-primary" id="next1">Next</button>
+          </div>
+        </section>
+
+        <!-- Step 2: Host configuration -->
+        <section id="step2" class="card p-5 hidden">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Host
+            configuration
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div id="hostFields" class="space-y-4">
+              <!-- Dynamic fields injected here -->
+            </div>
+            <div class="space-y-4">
+              <div
+                class="rounded-xl border card-muted p-4 text-sm leading-relaxed"
+              >
+                <div class="font-medium mb-1">What this will do</div>
+                <ul id="whatList" class="list-disc pl-5 space-y-1"></ul>
+              </div>
+              <div
+                class="rounded-xl border card-muted p-4 text-sm leading-relaxed"
+              >
+                <div class="font-medium mb-1">Safety notes</div>
+                <ul class="list-disc pl-5 space-y-1">
+                  <li>
+                    Share user gets <b>read‑only</b> NTFS/ACL permissions.
+                  </li>
+                  <li>SMB1 remains disabled; modern SMB is used.</li>
+                  <li>Set your network profile/private network on LAN.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-outline" id="back2">Back</button>
+            <button class="btn btn-primary" id="next2">Next</button>
+          </div>
+        </section>
+
+        <!-- Step 3: Scripts & Downloads -->
+        <section id="step3" class="card p-5 hidden">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="server" class="w-4 h-4"></i> Scripts and downloads
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label class="font-medium"
+                >Host setup script
+                <span class="badge" id="hostScriptBadge"></span
+              ></label>
+              <textarea
+                id="hostScript"
+                class="mono text-xs w-full min-h-[320px] rounded-xl border p-3 bg-white"
+                readonly
+              ></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button class="btn btn-outline" id="copyHost">
+                  <i data-lucide="copy" class="w-4 h-4"></i><span>Copy</span>
+                </button>
+                <button class="btn btn-primary" id="dlHost">
+                  <i data-lucide="download" class="w-4 h-4"></i
+                  ><span>Download</span>
+                </button>
+                <div id="hostExtras" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div
+                class="rounded-xl border card-muted p-3 text-xs leading-relaxed mt-3"
+              >
+                <div class="font-medium mb-1">Why “Run” needs setup</div>
+                Browsers block running local programs. Use the helpers we
+                generate:
+                <ul class="list-disc pl-5 mt-1 space-y-1">
+                  <li>
+                    macOS: a <span class="kbd">.command</span> file you can
+                    double‑click.
+                  </li>
+                  <li>
+                    Windows: a small <span class="kbd">.cmd</span> that runs the
+                    <span class="kbd">.ps1</span>.
+                  </li>
+                  <li>Optional Windows custom protocol for deep links.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="font-medium">Optional Jellyfin notes</label>
+              <div class="rounded-xl border card-muted p-4 text-sm space-y-2">
+                <p id="jellyNotes"></p>
+                <p id="jellyNotes2"></p>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-outline" id="back3">Back</button>
+            <button class="btn btn-primary" id="next3">Next</button>
+          </div>
+        </section>
+
+        <!-- Step 4: Client guide -->
+        <section id="step4" class="card p-5 hidden">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="laptop" class="w-4 h-4"></i> Client connection guide
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-4">
+              <div>
+                <label class="font-medium"
+                  >Client mount point (macOS) or Drive letter (Windows)</label
+                >
+                <input
+                  id="mountPoint"
+                  class="w-full rounded-xl border p-2 mt-2"
+                  value="~/Videos/Tutorials"
+                />
+              </div>
+              <div
+                id="clientFinderCard"
+                class="rounded-xl border card-muted p-4 text-sm space-y-3 hidden"
+              >
+                <div class="font-medium">Connect using Finder</div>
+                <p id="finderText"></p>
+                <hr class="border-dashed" />
+                <div class="font-medium">Connect using Terminal</div>
+                <textarea
+                  id="macMountCmd"
+                  class="mono text-xs w-full rounded-xl border p-2"
+                  readonly
+                ></textarea>
+                <div class="flex gap-2">
+                  <button class="btn btn-outline" id="copyMacMount">
+                    <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                  </button>
+                  <button class="btn btn-outline" id="dlMacCommand">
+                    <i data-lucide="download" class="w-4 h-4"></i>Download
+                    .command
+                  </button>
+                </div>
+                <hr class="border-dashed" />
+                <div class="font-medium">Auto mount at login (AppleScript)</div>
+                <textarea
+                  id="macAutoScript"
+                  class="mono text-xs w-full rounded-xl border p-2"
+                  readonly
+                ></textarea>
+                <div class="flex gap-2">
+                  <button class="btn btn-outline" id="copyMacAuto">
+                    <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                  </button>
+                  <button class="btn btn-outline" id="dlMacAuto">
+                    <i data-lucide="download" class="w-4 h-4"></i>Download
+                    .command
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div
+                id="clientWindowsCard"
+                class="rounded-xl border p-4 card-muted text-sm space-y-2 hidden"
+              >
+                <div class="font-medium">Windows client</div>
+                <p>
+                  Use
+                  <span class="kbd"
+                    >File Explorer → This PC → Map network drive</span
+                  >
+                  or run the command below:
+                </p>
+                <textarea
+                  id="winNetUse"
+                  class="mono text-xs w-full rounded-xl border p-2"
+                  readonly
+                ></textarea>
+                <div class="flex gap-2">
+                  <button class="btn btn-outline" id="copyWinNetUse">
+                    <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                  </button>
+                </div>
+              </div>
+
+              <div
+                id="clientJelly"
+                class="rounded-xl border card-muted p-4 text-sm space-y-2 hidden"
+              >
+                <div class="font-medium">Jellyfin from client</div>
+                <p id="clientJellyText"></p>
+              </div>
+
+              <div class="rounded-xl border p-4 text-sm">
+                <div class="font-medium mb-1">Troubleshooting quick checks</div>
+                <ul class="list-disc pl-5 space-y-1" id="troublesList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-outline" id="back4">Back</button>
+            <button class="btn btn-primary" id="next4">Next</button>
+          </div>
+        </section>
+
+        <!-- Step 5: Tailscale -->
+        <section id="step5" class="card p-5 hidden">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="network" class="w-4 h-4"></i> Remote access with
+            Tailscale
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label class="font-medium">Windows commands</label>
+              <textarea
+                id="tsWindows"
+                class="mono text-xs w-full rounded-xl border p-3 min-h-[160px]"
+                readonly
+              ></textarea>
+              <div class="flex gap-2">
+                <button class="btn btn-outline" id="copyTSWin">
+                  <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                </button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label class="font-medium">macOS commands</label>
+              <textarea
+                id="tsMac"
+                class="mono text-xs w-full rounded-xl border p-3 min-h-[160px]"
+                readonly
+              ></textarea>
+              <div class="flex gap-2">
+                <button class="btn btn-outline" id="copyTSMac">
+                  <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                </button>
+              </div>
+            </div>
+            <div class="rounded-xl border card-muted p-4 text-sm lg:col-span-2">
+              After login both devices appear on the same private network. Use
+              the host’s Tailscale IP in Finder, File Explorer, or Jellyfin URL.
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-outline" id="back5">Back</button>
+            <button class="btn btn-primary" id="next5">Next</button>
+          </div>
+        </section>
+
+        <!-- Step 6: Runbook -->
+        <section id="step6" class="card p-5 hidden">
+          <div class="flex items-center gap-2 text-lg font-semibold mb-4">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Runbook and
+            validation
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="space-y-2">
+              <label class="font-medium">Step‑by‑step runbook</label>
+              <textarea
+                id="runbook"
+                class="mono text-xs w-full rounded-xl border p-3 min-h-[240px]"
+                readonly
+              ></textarea>
+              <div class="flex gap-2">
+                <button class="btn btn-outline" id="copyRunbook">
+                  <i data-lucide="copy" class="w-4 h-4"></i>Copy
+                </button>
+              </div>
+            </div>
+            <div class="space-y-4">
+              <div class="rounded-xl border card-muted p-4 text-sm">
+                <div class="font-medium mb-1">Validation checklist</div>
+                <ul class="list-disc pl-5 space-y-1" id="validationList"></ul>
+              </div>
+              <div class="rounded-xl border card-muted p-4 text-sm">
+                <div class="font-medium mb-1">Support tips</div>
+                <ul class="list-disc pl-5 space-y-1" id="supportTips">
+                  <li>If name browsing fails, connect by IP.</li>
+                  <li>Ensure host is on a Private/Trusted network.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-4">
+            <button class="btn btn-outline" id="back6">Back</button>
+            <button class="btn btn-primary" id="restart">Start over</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="mt-8 text-xs text-gray-500">
+        No data leaves your browser. Scripts are generated locally.
+      </div>
+    </div>
+
+    <script>
+      // --- State ---
+      const state = {
+        step: 1,
+        hostOS: 'windows',
+        clientOS: 'mac',
+        services: { smb: true, jellyfin: true, tailscale: false },
+
+        // Windows host fields
+        folderWin: 'C:\\\\Videos\\\\Tutorials',
+        shareName: 'Tutorials',
+        winUser: 'media_reader',
+        winPass: 'ChangeMe_123!',
+        winComputerName: 'WINPC',
+        winIp: '192.168.1.50',
+
+        // macOS host fields
+        folderMac: '/Users/Shared/Tutorials',
+        shareNameMac: 'Tutorials',
+        macUser: 'media_reader',
+        macPass: 'ChangeMe_123!',
+        macComputerName: 'MacHost',
+        macIp: '192.168.1.60',
+
+        // Client
+        macMountPoint: '~/Videos/Tutorials',
+        winDriveLetter: 'Z:',
+
+        copied: null,
+        steps: [
+          { id: 1, title: 'Choose role and services' },
+          { id: 2, title: 'Host configuration' },
+          { id: 3, title: 'Scripts and downloads' },
+          { id: 4, title: 'Client connection guide' },
+          { id: 5, title: 'Optional remote access' },
+          { id: 6, title: 'Runbook and validation' },
+        ],
+      };
+
+      // --- Utils ---
+      function el(id){ return document.getElementById(id); }
+      function copy(text){
+        navigator.clipboard.writeText(text).then(()=>{
+          // You can flash a tiny toast if desired
+        });
+      }
+      function downloadFile(name, content){
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([content], {type: 'text/plain'}));
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      function isMacUA(){ return /Mac|iPhone|iPad|Macintosh/.test(navigator.userAgent); }
+      function isWindowsUA(){ return /Windows/.test(navigator.userAgent); }
+
+      function refreshIcons(){
+        if (typeof window !== 'undefined' && window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // iTerm2 deep link format (for macOS clients)
+      function buildIterm2Url(cmd){
+        const url = new URL('iterm2://command');
+        url.searchParams.set('command', cmd);
+        url.searchParams.set('title', 'Home Media Setup');
+        return url.toString();
+      }
+
+      // Build .command file for macOS
+      function buildMacCommandFile(cmd, filename='run.command'){
+        const content = ['#!/bin/bash', cmd, "read -p 'Press Return to close...'"].join('\\n');
+        return { name: filename, content };
+      }
+
+      // Windows protocol helpers
+      function buildWindowsRunner(ps1){
+        const cmd = [
+          '@echo off',
+          'setlocal',
+          'set SCRIPT=%~dp0media_setup.ps1',
+          'if not exist "%SCRIPT%" (',
+          '  echo media_setup.ps1 not found next to this file.',
+          '  pause',
+          '  exit /b 1',
+          ')',
+          'powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT%"',
+          'pause'
+        ].join('\\r\\n');
+        return cmd;
+      }
+      function buildWindowsProtocolFiles(){
+        const reg = [
+          'Windows Registry Editor Version 5.00',
+          '',
+          '[HKEY_CLASSES_ROOT\\hms]',
+          '@="URL:hms Protocol"',
+          '"URL Protocol"=""',
+          '',
+          '[HKEY_CLASSES_ROOT\\hms\\shell]',
+          '[HKEY_CLASSES_ROOT\\hms\\shell\\open]',
+          '[HKEY_CLASSES_ROOT\\hms\\shell\\open\\command]',
+          '@="\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\" -NoProfile -ExecutionPolicy Bypass -File \\"%USERPROFILE%\\\\AppData\\\\Local\\\\HMS\\\\hms-handler.ps1\\" \\"%1\\""', // eslint-disable-line
+          ''
+        ].join('\\r\\n');
+
+        const handler = [
+          'param([string]$Url)',
+          'try {',
+          "  $null = New-Item -ItemType Directory -Path (Join-Path $env:LOCALAPPDATA 'HMS') -Force",
+          '  $uri = [Uri]$Url',
+          "  $query = $uri.Query.TrimStart('?')",
+          "  $cmdPair = $query.Split('&') | Where-Object { $_ -like 'cmd=*' }",
+          "  if (-not $cmdPair) { Write-Host 'No cmd param.'; exit 1 }",
+          "  $cmd = $cmdPair -split '=', 2 | Select-Object -Last 1",
+          '  $cmd = [System.Uri]::UnescapeDataString($cmd)',
+          '  if (Get-Command wt.exe -ErrorAction SilentlyContinue) {',
+          "    Start-Process wt.exe -ArgumentList @('-w','0','powershell','-NoExit','-ExecutionPolicy','Bypass','-Command', $cmd)",
+          '  } else {',
+          "    Start-Process powershell -ArgumentList @('-NoExit','-ExecutionPolicy','Bypass','-Command', $cmd)",
+          '  }',
+          '} catch { Write-Error $_; exit 1 }'
+        ].join('\\n');
+
+        return { reg, handler };
+      }
+
+      // --- Generators ---
+      function generatePowerShell({ folder, shareName, winUser, winPass, installJellyfin }){
+        const lines = [];
+        lines.push(
+          '# Home Media Setup Wizard',
+          '# Run in an elevated PowerShell session as Administrator',
+          `# Folder: ${folder}`,
+          `# Share Name: ${shareName}`,
+          `# Read user: ${winUser}`,
+          '',
+          `$ErrorActionPreference = 'Stop'`,
+          '',
+          `New-Item -ItemType Directory -Path "${folder}" -Force | Out-Null`,
+          '',
+          '# Set network profile to Private so discovery and SMB work',
+          "Try { Set-NetConnectionProfile -NetworkCategory Private } Catch { Write-Host 'Note: could not set network profile. Proceeding.' }",
+          '',
+          '# Harden SMB baseline',
+          'Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force',
+          'Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart | Out-Null',
+          '',
+          '# Firewall for SMB',
+          `Enable-NetFirewallRule -DisplayGroup "File and Printer Sharing"`,
+          '',
+          '# Local user for read-only access',
+          `If (-not (Get-LocalUser -Name "${winUser}" -ErrorAction SilentlyContinue)) {`,
+          `  net user "${winUser}" "${winPass}" /add`,
+          '}', '',
+          '# NTFS permissions read-only',
+          `icacls "${folder}" /grant "$env:COMPUTERNAME\\${winUser}:(OI)(CI)R" /T`,
+          '',
+          '# Create or update SMB share',
+          `If (-not (Get-SmbShare -Name "${shareName}" -ErrorAction SilentlyContinue)) {`,
+          `  New-SmbShare -Name "${shareName}" -Path "${folder}" -ReadAccess "$env:COMPUTERNAME\\${winUser}" -CachingMode Manual`,
+          `} Else {`,
+          `  Grant-SmbShareAccess -Name "${shareName}" -AccountName "$env:COMPUTERNAME\\${winUser}" -AccessRight Read -Force`,
+          `}`,
+          ''
+        );
+        if (installJellyfin){
+          lines.push(
+            '# Install Jellyfin via Chocolatey if available, else bootstrap choco',
+            'if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {',
+            '  Set-ExecutionPolicy Bypass -Scope Process -Force',
+            '  [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072',
+            "  Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))",
+            '}',
+            'choco install jellyfin -y',
+            "New-NetFirewallRule -DisplayName 'Jellyfin 8096' -Direction Inbound -LocalPort 8096 -Protocol TCP -Action Allow",
+            '# Start Jellyfin service',
+            'Start-Service jellyfin'
+          );
+        }
+        lines.push('', '# Keep the machine awake while plugged in',
+          'powercfg /x -monitor-timeout-ac 0',
+          'powercfg /x -hibernate-timeout-ac 0',
+          'powercfg /x -standby-timeout-ac 0',
+          '',
+          "Write-Host 'Setup complete.'"
+        );
+        return lines.join('\\n');
+      }
+
+      // macOS host setup script (best-effort; some steps require GUI permissions)
+      function generateMacHostScript({ folder, shareName, macUser, macPass, installJellyfin }){
+        const esc = (s)=>s.replace(/"/g, '\\"');
+        const lines = [];
+        lines.push(
+          '#!/bin/bash',
+          'set -euo pipefail',
+          '# Home Media Setup Wizard (macOS host)',
+          `# Folder: ${folder}`,
+          `# Share Name: ${shareName}`,
+          `# Read user: ${macUser}`,
+          '',
+          '# Create folder',
+          `mkdir -p "${esc(folder)}"`,
+          '',
+          '# Create a local user for read-only SMB access (if not exists)',
+          'if ! id -u "'+esc(macUser)+'" >/dev/null 2>&1; then',
+          '  echo "Creating user '+esc(macUser)+' (requires sudo)..."',
+          '  sudo dscl . -create /Users/'+esc(macUser),
+          '  sudo dscl . -create /Users/'+esc(macUser)+' UserShell /bin/bash',
+          '  sudo dscl . -create /Users/'+esc(macUser)+' RealName "Media Readonly"',
+          '  sudo dscl . -create /Users/'+esc(macUser)+' UniqueID "599"', // choose an ID unlikely to collide
+          '  sudo dscl . -create /Users/'+esc(macUser)+' PrimaryGroupID 20',
+          '  sudo dscl . -create /Users/'+esc(macUser)+' NFSHomeDirectory /Users/'+esc(macUser),
+          '  sudo dscl . -passwd /Users/'+esc(macUser)+' "'+esc(macPass)+'"',
+          '  sudo createhomedir -c -u '+esc(macUser)+' >/dev/null',
+          'fi',
+          '',
+          '# Add an SMB share (requires File Sharing to be enabled in Settings)',
+          '# You may need to enable: System Settings → General → Sharing → File Sharing (On)',
+          `sudo sharing -a "${esc(folder)}" -S "${esc(shareName)}" || true`,
+          '',
+          '# Restrict POSIX perms to read for everyone, write for owner only',
+          `sudo chmod -R a=rX,u+w "${esc(folder)}"`,
+          '',
+          '# Start SMB service (will already run when File Sharing is on)',
+          'sudo launchctl kickstart -k system/com.apple.smbd || true'
+        );
+
+        if (installJellyfin){
+          lines.push(
+            '',
+            '# Install Jellyfin (Homebrew)',
+            'if ! command -v brew >/dev/null 2>&1; then',
+            '  echo "Installing Homebrew..."',
+            '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"',
+            'fi',
+            'brew install jellyfin',
+            'brew services start jellyfin  # runs on port 8096'
+          );
+        }
+
+        lines.push('', 'echo "Setup complete (macOS host)."');
+
+        return lines.join('\\n');
+      }
+
+      // macOS client helpers
+      function buildMacClientTexts({ ip, shareName, user, pass, mountPoint, jelly }){
+        const jellyUrl = `http://${ip}:8096`;
+        const mountCmd = `mkdir -p ${mountPoint}
+      mount_smbfs //${user}:${pass.replace(/!/g, '%21')}@${ip}/${shareName} ${mountPoint}`;
+        const autoScript = `osascript -e 'mount volume "smb://${user}:${pass.replace(/!/g, '%21')}@${ip}/${shareName}"'`;
+        const finder = `In Finder, choose Go → Connect to Server, then enter smb://${ip}/${shareName}. Log in as ${user}. Save the password in Keychain.`;
+        return { jellyUrl, mountCmd, autoScript, finder, jellyText: jelly ? `Open ${jellyUrl} in a browser and sign in to Jellyfin.` : '' };
+      }
+
+      
+      function buildWindowsClientNetUse({ drive, host, shareName, user, pass }){
+       
+        const path = ['\\\\', host, '\\', shareName].join('');
+        const userSpec = [host, user].join('\\');
+        return `net use ${drive} ${path} /user:${userSpec} ${pass} /persistent:yes`;
+      }
+
+      function sanitizeShareName(s){ return s.replace(/[^A-Za-z0-9_-]/g, ''); }
+
+      // --- Render ---
+      function renderProgress(){
+        const pct = (state.step - 1) * (100 / (state.steps.length - 1));
+        el('progressBar').style.width = pct + '%';
+        // badges
+        el('stepBadges').innerHTML = state.steps.map(s=>{
+          const active = s.id === state.step;
+          return `<span class="badge ${active ? 'bg-black text-white border-black' : 'bg-white'}">${s.id}. ${s.title}</span>`;
+        }).join('');
+      }
+      function showStep(n){
+        state.step = n;
+        for(let i=1;i<=6;i++){ el('step'+i).classList.toggle('hidden', i!==n); }
+        renderProgress();
+        if(n===2) renderHostFields();
+        if(n===3) renderScripts();
+        if(n===4) renderClient();
+        if(n===5) renderTailscale();
+        if(n===6) renderRunbook();
+      }
+
+      function renderHostFields(){
+        const hostFields = el('hostFields');
+        const isWin = state.hostOS === 'windows';
+        const svc = state.services;
+        const html = isWin ? `
+          <div>
+            <label class="flex items-center gap-2 font-medium">Videos folder
+              <span class="tooltip" title="The folder that holds your videos. Will be created if missing.">?</span>
+            </label>
+            <input class="w-full rounded-xl border p-2 mt-2" id="fldFolderWin" value="${state.folderWin}"/>
+          </div>
+          <div>
+            <label class="flex items-center gap-2 font-medium">Share name
+              <span class="tooltip" title="Visible over SMB. Letters, numbers, dash, underscore only.">?</span>
+            </label>
+            <input class="w-full rounded-xl border p-2 mt-2" id="fldShareName" value="${state.shareName}"/>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="flex items-center gap-2 font-medium">Windows user (read‑only)
+                <span class="tooltip" title="Dedicated account for the share. Will be created.">?</span>
+              </label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldWinUser" value="${state.winUser}"/>
+            </div>
+            <div>
+              <label class="flex items-center gap-2 font-medium">Password</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldWinPass" type="password" value="${state.winPass}"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="flex items-center gap-2 font-medium">Computer name</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldWinComp" value="${state.winComputerName}"/>
+            </div>
+            <div>
+              <label class="flex items-center gap-2 font-medium">IP address</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldWinIp" value="${state.winIp}"/>
+            </div>
+          </div>
+        ` : `
+          <div>
+            <label class="flex items-center gap-2 font-medium">Videos folder
+              <span class="tooltip" title="The folder that holds your videos. Will be created if missing.">?</span>
+            </label>
+            <input class="w-full rounded-xl border p-2 mt-2" id="fldFolderMac" value="${state.folderMac}"/>
+          </div>
+          <div>
+            <label class="flex items-center gap-2 font-medium">Share name</label>
+            <input class="w-full rounded-xl border p-2 mt-2" id="fldShareNameMac" value="${state.shareNameMac}"/>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="flex items-center gap-2 font-medium">macOS user (read‑only)</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldMacUser" value="${state.macUser}"/>
+            </div>
+            <div>
+              <label class="flex items-center gap-2 font-medium">Password</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldMacPass" type="password" value="${state.macPass}"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="flex items-center gap-2 font-medium">Computer name</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldMacComp" value="${state.macComputerName}"/>
+            </div>
+            <div>
+              <label class="flex items-center gap-2 font-medium">IP address</label>
+              <input class="w-full rounded-xl border p-2 mt-2" id="fldMacIp" value="${state.macIp}"/>
+            </div>
+          </div>`;
+          
+        hostFields.innerHTML = html;
+
+        // What list
+        const what = [];
+        what.push('Create the videos folder if needed.');
+        what.push('Create a local read‑only user and apply permissions.');
+        if(isWin){
+          what.push('Enable firewall rules for SMB and discovery.');
+        } else {
+          what.push('Add SMB share via the macOS sharing service.');
+        }
+        if(state.services.jellyfin){
+          what.push(isWin ? 'Install Jellyfin via Chocolatey and open port 8096.' : 'Install Jellyfin via Homebrew and run as a service.');
+        }
+        what.push(isWin ? 'Keep the PC awake while plugged in.' : 'Ensure SMB service is started (when File Sharing is on).');
+        el('whatList').innerHTML = what.map(x=>'<li>'+x+'</li>').join('');
+
+        // Wire input listeners
+        if(isWin){
+          el('fldFolderWin').addEventListener('input', e=>state.folderWin = e.target.value);
+          el('fldShareName').addEventListener('input', e=>state.shareName = sanitizeShareName(e.target.value));
+          el('fldWinUser').addEventListener('input', e=>state.winUser = e.target.value);
+          el('fldWinPass').addEventListener('input', e=>state.winPass = e.target.value);
+          el('fldWinComp').addEventListener('input', e=>state.winComputerName = e.target.value);
+          el('fldWinIp').addEventListener('input', e=>state.winIp = e.target.value);
+        }else{
+          el('fldFolderMac').addEventListener('input', e=>state.folderMac = e.target.value);
+          el('fldShareNameMac').addEventListener('input', e=>state.shareNameMac = sanitizeShareName(e.target.value));
+          el('fldMacUser').addEventListener('input', e=>state.macUser = e.target.value);
+          el('fldMacPass').addEventListener('input', e=>state.macPass = e.target.value);
+          el('fldMacComp').addEventListener('input', e=>state.macComputerName = e.target.value);
+          el('fldMacIp').addEventListener('input', e=>state.macIp = e.target.value);
+        }
+      }
+
+      function renderScripts(){
+        const isWinHost = state.hostOS === 'windows';
+        const svc = state.services;
+        let script = '';
+        el('hostScriptBadge').textContent = isWinHost ? 'Windows' : 'macOS';
+        if(isWinHost){
+          script = generatePowerShell({
+            folder: state.folderWin,
+            shareName: state.shareName,
+            winUser: state.winUser,
+            winPass: state.winPass,
+            installJellyfin: svc.jellyfin,
+          });
+        }else{
+          script = generateMacHostScript({
+            folder: state.folderMac,
+            shareName: state.shareNameMac,
+            macUser: state.macUser,
+            macPass: state.macPass,
+            installJellyfin: svc.jellyfin,
+          });
+        }
+        el('hostScript').value = script;
+
+        // Host extras (buttons)
+        const extras = [];
+        if(isWinHost){
+          extras.push(`<button class="btn btn-outline" id="dlRunner"><i data-lucide="download" class="w-4 h-4"></i>Download runner (.cmd)</button>`);
+          extras.push(`<button class="btn btn-outline" id="dlProtocol"><i data-lucide="download" class="w-4 h-4"></i>Windows protocol files</button>`);
+        }else{
+          extras.push(`<button class="btn btn-outline" id="dlMacRun"><i data-lucide="download" class="w-4 h-4"></i>Download run.command</button>`);
+        }
+        el('hostExtras').innerHTML = extras.join('');
+
+        // Jellyfin notes
+        const ip = isWinHost ? state.winIp : state.macIp;
+        const folder = isWinHost ? state.folderWin : state.folderMac;
+        const jellyUrl = `http://${ip}:8096`;
+        el('jellyNotes').textContent = svc.jellyfin
+          ? `After installation, open ${jellyUrl} on the host to finish Jellyfin setup. Add your folder ${folder} as a Movies or Home Videos library.`
+          : 'Jellyfin is turned off. You can enable it on Step 1.';
+        el('jellyNotes2').textContent = svc.jellyfin
+          ? `On the client you can visit the same address to stream in a browser or app.`
+          : '';
+
+        // Wire buttons
+        el('copyHost').onclick = ()=>copy(el('hostScript').value);
+        el('dlHost').onclick = ()=>{
+          const name = isWinHost ? 'media_setup.ps1' : 'mac_host_setup.sh';
+          downloadFile(name, el('hostScript').value);
+        };
+        if(isWinHost){
+          el('dlRunner').onclick = ()=>{
+            downloadFile('media_setup.ps1', el('hostScript').value);
+            downloadFile('Run_Media_Setup.cmd', buildWindowsRunner(el('hostScript').value));
+          };
+          el('dlProtocol').onclick = ()=>{
+            const { reg, handler } = buildWindowsProtocolFiles();
+            downloadFile('hms-protocol.reg', reg);
+            downloadFile('hms-handler.ps1', handler);
+          };
+        }else{
+          el('dlMacRun').onclick = ()=>{
+            const { name, content } = buildMacCommandFile('bash mac_host_setup.sh', 'run_setup.command');
+            downloadFile('mac_host_setup.sh', el('hostScript').value);
+            downloadFile(name, content);
+          };
+        }
+
+        refreshIcons();
+      }
+
+      function renderClient(){
+        const isWinHost = state.hostOS === 'windows';
+        const isMacClient = state.clientOS === 'mac';
+        const isWinClient = state.clientOS === 'windows';
+        const svc = state.services;
+
+        // Show relevant cards
+        el('clientFinderCard').classList.toggle('hidden', !isMacClient);
+        el('clientWindowsCard').classList.toggle('hidden', !isWinClient);
+        el('clientJelly').classList.toggle('hidden', !svc.jellyfin);
+
+        // Update client inputs
+        el('mountPoint').value = isMacClient ? state.macMountPoint : state.winDriveLetter;
+        el('mountPoint').oninput = (e)=>{
+          if(isMacClient) state.macMountPoint = e.target.value;
+          else state.winDriveLetter = e.target.value;
+          renderClient(); // re-gen commands
+        };
+
+        // Build per-OS texts
+        const hostName = isWinHost ? state.winComputerName : state.macComputerName;
+        const ip = isWinHost ? state.winIp : state.macIp;
+        const shareName = isWinHost ? state.shareName : state.shareNameMac;
+        const user = isWinHost ? state.winUser : state.macUser;
+        const pass = isWinHost ? state.winPass : state.macPass;
+
+        // mac client
+        if(isMacClient){
+          const { jellyUrl, mountCmd, autoScript, finder, jellyText } =
+            buildMacClientTexts({ ip, shareName, user, pass, mountPoint: state.macMountPoint, jelly: svc.jellyfin });
+          el('finderText').textContent = finder;
+          el('macMountCmd').value = mountCmd;
+          el('macAutoScript').value = autoScript;
+          el('clientJellyText').textContent = jellyText;
+          el('copyMacMount').onclick = ()=>copy(mountCmd);
+          el('dlMacCommand').onclick = ()=>{
+            const { name, content } = buildMacCommandFile(mountCmd, 'mount_share.command');
+            downloadFile(name, content);
+          };
+          el('copyMacAuto').onclick = ()=>copy(autoScript);
+          el('dlMacAuto').onclick = ()=>{
+            const { name, content } = buildMacCommandFile(autoScript, 'auto_mount.command');
+            downloadFile(name, content);
+          };
+        }
+
+        // windows client
+        if(isWinClient){
+          const cmd = buildWindowsClientNetUse({
+            drive: state.winDriveLetter,
+            host: hostName,
+            shareName,
+            user,
+            pass,
+          });
+          el('winNetUse').value = cmd;
+          el('copyWinNetUse').onclick = ()=>copy(cmd);
+        }
+
+        // Troubles and Jellyfin URL
+        const troubles = [
+          'Both devices must be on the same subnet unless using Tailscale.',
+          'Host network profile should be Private/Trusted.',
+          `Test name resolution by opening \\\\${hostName} (Windows) or smb://${ip}/${shareName} (macOS).`,
+          `If login fails, use the dedicated username ${user} and its password.`
+        ];
+        el('troublesList').innerHTML = troubles.map(x=>'<li>'+x+'</li>').join('');
+        refreshIcons();
+      }
+
+      function renderTailscale(){
+        // Windows
+        const tsWin = [
+          '# Install Tailscale on Windows',
+          'Invoke-WebRequest -Uri https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe -OutFile "$env:TEMP\\tailscale.exe"',
+          'Start-Process -FilePath "$env:TEMP\\tailscale.exe" -ArgumentList "/quiet" -Wait',
+          'tailscale up',
+          '# After auth you will get a Tailscale IP. Use it in place of your LAN IP.',
+        ].join('\\n');
+        el('tsWindows').value = tsWin;
+
+        // macOS
+        const tsMac = [
+          '# Install Tailscale on macOS',
+          'brew install --cask tailscale',
+          'sudo tailscale up',
+          '# After auth use the host’s Tailscale IP for SMB and Jellyfin'
+        ].join('\\n');
+        el('tsMac').value = tsMac;
+
+        el('copyTSWin').onclick = ()=>copy(tsWin);
+        el('copyTSMac').onclick = ()=>copy(tsMac);
+      }
+
+      function renderRunbook(){
+        const isWinHost = state.hostOS === 'windows';
+        const ip = isWinHost ? state.winIp : state.macIp;
+        const shareName = isWinHost ? state.shareName : state.shareNameMac;
+        const hostName = isWinHost ? state.winComputerName : state.macComputerName;
+        const steps = [];
+        steps.push('1) On the host, run the setup script with Administrator/root privileges.');
+        steps.push(`2) Confirm the share is visible: \\\\${hostName}\\${shareName} (Windows) or smb://${ip}/${shareName} (macOS).`);
+        if(state.services.jellyfin) steps.push(`3) Open http://${ip}:8096 on the host to finish Jellyfin setup.`);
+        steps.push('4) On the client, connect using Finder, Map network drive, or the provided command.');
+        if(state.services.tailscale) steps.push('5) For remote access, sign in to Tailscale on both devices and use the host’s Tailscale IP.');
+        steps.push('6) Validate throughput by copying a large file and playing a 1080p video.');
+        el('runbook').value = steps.join('\\n');
+
+        const val = [];
+        if(state.clientOS === 'mac') val.push(`From Mac: Connect to smb://${ip}/${shareName} and play a video.`);
+        if(state.clientOS === 'windows') val.push(`From Windows: Map a drive to \\\\${hostName}\\${shareName} and play a video.`);
+        if(state.services.jellyfin) val.push(`Open http://${ip}:8096 from the client and browse the library.`);
+        if(state.services.tailscale) val.push('Disconnect Wi‑Fi, use mobile tethering, and confirm access via Tailscale IP.');
+        el('validationList').innerHTML = val.map(x=>'<li>'+x+'</li>').join('');
+      }
+
+      // --- Event wiring ---
+      function wireBasics(){
+        // Services switches
+        function toggle(btn, key){
+          btn.addEventListener('click', ()=>{
+            btn.classList.toggle('on');
+            const on = btn.classList.contains('on');
+            btn.setAttribute('aria-checked', on ? 'true' : 'false');
+            state.services[key] = on;
+          });
+        }
+        toggle(el('svcSMB'), 'smb');
+        toggle(el('svcJelly'), 'jellyfin');
+        toggle(el('svcTS'), 'tailscale');
+
+        // OS selectors
+        el('hostOS').onchange = (e)=>{ state.hostOS = e.target.value; };
+        el('clientOS').onchange = (e)=>{ state.clientOS = e.target.value; };
+
+        // Nav
+        el('next1').onclick = ()=>showStep(2);
+        el('back2').onclick = ()=>showStep(1);
+        el('next2').onclick = ()=>showStep(3);
+        el('back3').onclick = ()=>showStep(2);
+        el('next3').onclick = ()=>showStep(4);
+        el('back4').onclick = ()=>showStep(3);
+        el('next4').onclick = ()=>showStep(5);
+        el('back5').onclick = ()=>showStep(4);
+        el('next5').onclick = ()=>showStep(6);
+        el('back6').onclick = ()=>showStep(5);
+        el('restart').onclick = ()=>showStep(1);
+
+        // Copy buttons on step 6
+        el('copyRunbook').onclick = ()=>copy(el('runbook').value);
+
+        // Host script copy/dl are wired in renderScripts()
+        // Client copy/dl wired in renderClient()
+
+        // Step indicator badges initial render
+        renderProgress();
+      }
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', ()=>{
+        wireBasics();
+        // default sanitize share name
+        state.shareName = sanitizeShareName(state.shareName);
+        state.shareNameMac = sanitizeShareName(state.shareNameMac);
+        showStep(1);
+        refreshIcons();
+      });
+    </script>
+  </body>
+</html>
